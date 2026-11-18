@@ -67,89 +67,91 @@ PREVIEW_WIDTH = 256
 PREVIEW_HEIGHT = 32
 
 
+# 方向 C · 运动能量：黑底 + 荧光绿 + 橙色点缀
+# 对应 temphub-console/tokens.css
 APPLE_STYLE = """
     QMainWindow, QWidget#windowShell, QWidget#root { background:transparent; }
     QWidget#titleBar { background:transparent; }
-    QLabel#windowCaption { color:#6D737E; font-size:12px; font-weight:600; }
-    QWidget { color:#1D1D1F; font-family:"Segoe UI", "Microsoft YaHei UI"; font-size:13px; }
-    QWidget#scenePage, QWidget#content, QScrollArea > QWidget { background:#F5F5F7; }
+    QLabel#windowCaption { color:#6E737C; font-size:12px; font-weight:800; letter-spacing:1px; }
+    QWidget { color:#F4F5F6; font-family:"Microsoft YaHei UI", "Segoe UI"; font-size:13px; }
+    QWidget#scenePage, QWidget#content, QScrollArea > QWidget { background:#0E0F11; }
     QLabel { background:transparent; border:0; }
-    QFrame#card { background:#FFFFFF; border:1px solid #E0E2E7; border-radius:18px; }
-    QFrame#divider { background:#ECEEF2; border:0; }
-    QFrame#metricTile { background:#F7F9FC; border:1px solid #EAF0F7; border-radius:12px; }
-    QLabel#metricTitle { color:#7B8390; font-size:11px; }
-    QLabel#metricValue { color:#273446; font-size:23px; font-weight:600; }
-    QLabel#eyebrow { color:#7A7D85; font-size:11px; font-weight:600; }
-    QLabel#brand { color:#1D1D1F; font-size:19px; font-weight:700; }
-    QLabel#pageTitle { color:#1D1D1F; font-size:27px; font-weight:700; }
-    QLabel#subtitle, QLabel#pageSubtitle { color:#777B84; font-size:12px; }
-    QLabel#section { color:#222329; font-size:15px; font-weight:600; }
-    QLabel#songTitle { color:#1D1D1F; font-size:24px; font-weight:700; }
-    QLabel#artist { color:#777B84; font-size:13px; }
-    QLabel#lyric { color:#30333B; font-size:18px; font-weight:600; }
-    QLabel#muted { color:#7B7F88; font-size:12px; }
+    QFrame#card { background:#1A1C20; border:1px solid #2B2E35; border-radius:6px; }
+    QFrame#divider { background:#2B2E35; border:0; }
+    QFrame#metricTile { background:#202329; border:1px solid #2B2E35; border-radius:6px; }
+    QLabel#metricTitle { color:#A1A5AD; font-size:12px; }
+    QLabel#metricValue { color:#C8FF2E; font-size:23px; font-weight:800; }
+    QLabel#eyebrow { color:#A1A5AD; font-size:12px; font-weight:800; }
+    QLabel#brand { color:#F4F5F6; font-size:22px; font-weight:900; }
+    QLabel#pageTitle { color:#F4F5F6; font-size:34px; font-weight:900; }
+    QLabel#subtitle, QLabel#pageSubtitle { color:#A1A5AD; font-size:12px; }
+    QLabel#section { color:#F4F5F6; font-size:13px; font-weight:900; }
+    QLabel#songTitle { color:#F4F5F6; font-size:22px; font-weight:900; }
+    QLabel#artist { color:#A1A5AD; font-size:12px; }
+    QLabel#lyric { color:#F4F5F6; font-size:16px; font-weight:700; }
+    QLabel#muted { color:#A1A5AD; font-size:12px; }
     QLabel#offsetValue {
-        background:#EDF4FF; color:#0066DD; border:0;
-        border-radius:10px; padding:7px 12px; font-size:17px; font-weight:600;
+        background:transparent; color:#C8FF2E; border:0;
+        padding:0; font-size:44px; font-weight:900;
     }
     QLabel#chipGood, QLabel#connection {
-        background:#EAF6EE; color:#248347; border:0;
-        border-radius:10px; padding:6px 10px; font-size:11px; font-weight:600;
+        background:#C8FF2E; color:#0E0F11; border:0;
+        border-radius:4px; padding:5px 10px; font-size:12px; font-weight:800;
     }
     QLabel#chipMuted {
-        background:#F0F1F4; color:#737883; border:0;
-        border-radius:10px; padding:6px 10px; font-size:11px;
+        background:#24272D; color:#A1A5AD; border:1px solid #2B2E35;
+        border-radius:4px; padding:5px 10px; font-size:12px;
     }
     QLabel#chipWarn {
-        background:#FFF3E3; color:#A76513; border:0;
-        border-radius:10px; padding:6px 10px; font-size:11px;
+        background:#3A1D10; color:#FF5A1F; border:1px solid #5B2C16;
+        border-radius:4px; padding:5px 10px; font-size:12px;
     }
-    QProgressBar { background:#E9EBEF; border:0; border-radius:3px; min-height:5px; max-height:5px; }
-    QProgressBar::chunk { background:#007AFF; border-radius:3px; }
-    QSlider#offsetSlider { min-height:28px; }
-    QSlider#offsetSlider::groove:horizontal { height:5px; background:#E4E7ED; border-radius:2px; }
-    QSlider#offsetSlider::sub-page:horizontal { background:#007AFF; border-radius:2px; }
+    QProgressBar { background:#2B2E35; border:0; border-radius:3px; min-height:6px; max-height:6px; }
+    QProgressBar::chunk { background:#C8FF2E; border-radius:3px; }
+    QSlider#offsetSlider { min-height:26px; }
+    QSlider#offsetSlider::groove:horizontal { height:6px; background:#2B2E35; border-radius:3px; }
+    QSlider#offsetSlider::sub-page:horizontal { background:#C8FF2E; border-radius:3px; }
     QSlider#offsetSlider::handle:horizontal {
-        width:19px; height:19px; margin:-7px 0;
-        background:#FFFFFF; border:1px solid #CED3DC; border-radius:9px;
+        width:14px; height:14px; margin:-4px 0;
+        background:#C8FF2E; border:0; border-radius:2px;
     }
-    QSlider#offsetSlider::handle:horizontal:hover { border:1px solid #007AFF; }
+    QSlider#offsetSlider::handle:horizontal:hover { background:#D6FF62; }
     QPushButton {
-        background:#FFFFFF; color:#414650; border:1px solid #DADDE3;
-        border-radius:9px; padding:8px 14px; font-weight:600;
+        background:transparent; color:#F4F5F6; border:1px solid #2B2E35;
+        border-radius:4px; padding:8px 14px; font-weight:800; letter-spacing:1px;
     }
-    QPushButton:hover { background:#F4F6F9; border-color:#BCC5D2; }
-    QPushButton:pressed { background:#E9EEF5; border-color:#8BB8F0; }
-    QPushButton:disabled { color:#A3A8B1; background:#F4F5F7; border-color:#E7E9ED; }
-    QPushButton:focus { border:1px solid #007AFF; }
+    QPushButton:hover { border-color:#C8FF2E; color:#C8FF2E; }
+    QPushButton:pressed { background:#202329; border-color:#C8FF2E; }
+    QPushButton:disabled { color:#6E737C; background:#18181B; border-color:#2B2E35; }
+    QPushButton:focus { border:1px solid #C8FF2E; }
     QPushButton#primary {
-        background:#007AFF; color:#FFFFFF; border:1px solid #007AFF;
-        border-radius:9px; padding:9px 18px;
+        background:#C8FF2E; color:#0E0F11; border:1px solid #C8FF2E;
+        border-radius:4px; padding:9px 18px; font-style:italic;
     }
-    QPushButton#primary:hover { background:#1685FF; border-color:#1685FF; }
-    QPushButton#primary:pressed { background:#0065D6; border-color:#0065D6; }
-    QPushButton#primary:disabled { background:#A4C9F5; border-color:#A4C9F5; color:#FFFFFF; }
-    QPushButton:checked { background:#EDF4FF; color:#0068DE; border:1px solid #8DBEFF; }
-    QPushButton#quiet { background:transparent; border:0; color:#007AFF; padding:6px 8px; }
-    QPushButton#quiet:hover { background:#E5EFFF; color:#0066DD; }
-    QFrame#navCard { background:#EBEDF2; border:1px solid #E0E3E9; border-radius:18px; }
-    QLabel#navTitle { color:#9297A1; font-size:11px; font-weight:600; padding-left:8px; }
-    QFrame#deviceSummary { background:#F6F7FA; border:1px solid #DFE3EB; border-radius:12px; }
-    QLabel#deviceName { color:#4C535F; font-size:12px; font-weight:600; }
+    QPushButton#primary:hover { background:#D6FF62; border-color:#D6FF62; color:#0E0F11; }
+    QPushButton#primary:pressed { background:#A8DB1E; border-color:#A8DB1E; }
+    QPushButton#primary:disabled { background:#4A5620; border-color:#4A5620; color:#0E0F11; }
+    QPushButton:checked { background:#C8FF2E; color:#0E0F11; border:1px solid #C8FF2E; }
+    QPushButton#quiet { background:transparent; border:0; color:#C8FF2E; padding:6px 8px; }
+    QPushButton#quiet:hover { background:#202329; color:#D6FF62; }
+    QFrame#navCard { background:#1A1C20; border:1px solid #2B2E35; border-radius:6px; }
+    QLabel#navTitle { color:#8B9099; font-size:12px; font-weight:800; padding-left:8px; letter-spacing:2px; }
+    QFrame#deviceSummary { background:#202329; border:1px solid #2B2E35; border-radius:6px; }
+    QLabel#deviceName { color:#F4F5F6; font-size:12px; font-weight:800; letter-spacing:2px; }
     QListWidget#sceneNav { background:transparent; border:0; outline:0; padding:0; }
     QListWidget#sceneNav::item {
-        color:#4B515C; border:1px solid transparent;
-        border-radius:9px; padding:10px 8px; margin:3px 0;
+        color:#A1A5AD; border:1px solid transparent; border-left:3px solid transparent;
+        border-radius:4px; padding:10px 8px; margin:3px 0; font-weight:800;
     }
-    QListWidget#sceneNav::item:hover { background:#E0E5ED; color:#1D1D1F; }
-    QListWidget#sceneNav::item:selected { background:#007AFF; color:#FFFFFF; border:1px solid #007AFF; }
+    QListWidget#sceneNav::item:hover { background:#202329; color:#F4F5F6; }
+    QListWidget#sceneNav::item:selected { background:#C8FF2E; color:#0E0F11; border-left:3px solid #FF5A1F; }
     QScrollArea { background:transparent; border:0; }
     QScrollBar:vertical { background:transparent; width:7px; margin:5px 0; }
-    QScrollBar::handle:vertical { background:#C4C8D0; border-radius:3px; min-height:28px; }
-    QScrollBar::handle:vertical:hover { background:#A7ADB9; }
+    QScrollBar::handle:vertical { background:#2B2E35; border-radius:3px; min-height:28px; }
+    QScrollBar::handle:vertical:hover { background:#C8FF2E; }
     QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height:0; }
     QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background:transparent; }
-    QToolTip { color:#303640; background:#FFFFFF; border:1px solid #DDE2EB; padding:5px; }
+    QToolTip { color:#F4F5F6; background:#1A1C20; border:1px solid #2B2E35; padding:5px; }
 """
 
 
@@ -336,15 +338,15 @@ class WindowShell(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect = QRectF(self.rect()).adjusted(self.inset + 0.5, self.inset + 0.5,
                                           -self.inset - 0.5, -self.inset - 0.5)
-        radius = 17 if self.inset else 0
+        radius = 6 if self.inset else 0
         if self.inset:
             painter.setBrush(Qt.BrushStyle.NoBrush)
             for distance in range(5, 0, -1):
-                painter.setPen(QPen(QColor(30, 40, 60, 3 + (5 - distance) * 2), 1))
+                painter.setPen(QPen(QColor(200, 255, 46, 3 + (5 - distance) * 2), 1))
                 painter.drawRoundedRect(rect.adjusted(-distance, -distance, distance, distance),
                                         radius + distance, radius + distance)
-        painter.setPen(QPen(QColor("#D9DDE5"), 1))
-        painter.setBrush(QColor("#F5F5F7"))
+        painter.setPen(QPen(QColor("#2B2E35"), 1))
+        painter.setBrush(QColor("#0E0F11"))
         painter.drawRoundedRect(rect, radius, radius)
         painter.end()
 
@@ -437,11 +439,11 @@ class SettingsSwitch(QCheckBox):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setOpacity(1.0 if self.isEnabled() else 0.45)
         painter.setFont(self.font())
-        painter.setPen(QColor("#3A414C"))
+        painter.setPen(QColor("#F4F5F6"))
         painter.drawText(self.rect().adjusted(0, 0, -52, 0),
                          int((Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter).value), self.text())
         track = QRectF(self.width() - 39, (self.height() - 22) / 2, 38, 22)
-        off, on = QColor("#D5D9E1"), QColor("#007AFF")
+        off, on = QColor("#2B2E35"), QColor("#C8FF2E")
         mix = self._position
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(*[round(off.getRgb()[i] * (1 - mix) + on.getRgb()[i] * mix) for i in range(3)]))
@@ -686,12 +688,12 @@ class LyricPreview(ScaledPreview):
         super().__init__()
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.setStyleSheet(
-            "background:#101114; border:1px solid #20232A; border-radius:14px;"
+            "background:#000000; border:1px solid #2B2E35; border-radius:4px;"
         )
         shadow = QGraphicsDropShadowEffect(self)
         shadow.setBlurRadius(20)
         shadow.setOffset(0, 5)
-        shadow.setColor(QColor(25, 35, 55, 28))
+        shadow.setColor(QColor(0, 0, 0, 120))
         self.setGraphicsEffect(shadow)
         self.render_text("HALO PIXELBAR")
 
@@ -699,14 +701,15 @@ class LyricPreview(ScaledPreview):
         image = QImage(
             PREVIEW_WIDTH,
             PREVIEW_HEIGHT,
-            QImage.Format.Format_Grayscale8,
+            QImage.Format.Format_RGB32,
         )
-        image.fill(QColor("#020304"))
+        image.fill(QColor("#000000"))
         painter = QPainter(image)
         painter.setRenderHint(QPainter.RenderHint.TextAntialiasing, False)
         font = QFont("Microsoft YaHei UI")
         font.setPixelSize(25)
-        font.setWeight(QFont.Weight.DemiBold)
+        font.setWeight(QFont.Weight.Bold)
+        font.setItalic(True)
         painter.setFont(font)
         metrics = QFontMetricsF(font)
         while (
@@ -716,7 +719,7 @@ class LyricPreview(ScaledPreview):
             font.setPixelSize(font.pixelSize() - 1)
             painter.setFont(font)
             metrics = QFontMetricsF(font)
-        painter.setPen(QColor("white"))
+        painter.setPen(QColor("#C8FF2E"))
         painter.drawText(
             QRectF(0, 0, PREVIEW_WIDTH, PREVIEW_HEIGHT),
             int(Qt.AlignmentFlag.AlignCenter.value),
@@ -738,7 +741,7 @@ class ToneCurvePreview(ScaledPreview):
     def __init__(self):
         super().__init__(520, 230)
         self.setStyleSheet(
-            "background:#F8FAFD; border:1px solid #E8ECF2; border-radius:14px;"
+            "background:#000000; border:1px solid #2B2E35; border-radius:4px;"
         )
         self.mode = 0
         self.render_curve()
@@ -755,18 +758,20 @@ class ToneCurvePreview(ScaledPreview):
     def render_curve(self):
         width, height = max(240, self.width() - 16), self._preview_height - 12
         image = QImage(width, height, QImage.Format.Format_RGB32)
-        image.fill(QColor("#F8FAFD"))
+        image.fill(QColor("#000000"))
         painter = QPainter(image)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         plot = QRectF(32, 36, width - 54, height - 82)
-        painter.setPen(QPen(QColor("#E0E6EF"), 1))
+        painter.setPen(QPen(QColor("#2B2E35"), 1))
         painter.drawRect(plot)
+        painter.setPen(QPen(QColor("#6E737C"), 1, Qt.PenStyle.DashLine))
         painter.drawLine(
             int(plot.left()),
             int(plot.center().y()),
             int(plot.right()),
             int(plot.center().y()),
         )
+        painter.setPen(QPen(QColor("#2B2E35"), 1))
         for fraction in (0.0, 0.25, 0.5, 0.75, 1.0):
             x = plot.left() + plot.width() * fraction
             painter.drawLine(
@@ -781,9 +786,9 @@ class ToneCurvePreview(ScaledPreview):
             2: [2.3, 1.6, 0.2, 0.8, 1.3, 1.8],
         }
         colors = {
-            0: QColor("#007AFF"),
-            1: QColor("#AF52DE"),
-            2: QColor("#F1972C"),
+            0: QColor("#C8FF2E"),
+            1: QColor("#FF5A1F"),
+            2: QColor("#D6FF62"),
         }
         values = curves[self.mode]
         path = QPainterPath()
@@ -809,7 +814,7 @@ class ToneCurvePreview(ScaledPreview):
         painter.drawPath(path)
         labels = ("60", "250", "1k", "3k", "8k", "16k")
         painter.setFont(QFont("Consolas", 8))
-        painter.setPen(QColor("#7D8796"))
+        painter.setPen(QColor("#A1A5AD"))
         for index, label in enumerate(labels):
             x = plot.left() + plot.width() * index / (len(labels) - 1)
             painter.drawText(QRectF(x - 24, plot.bottom() + 8, 48, 18), int(Qt.AlignmentFlag.AlignCenter.value), label)
@@ -1005,7 +1010,7 @@ class SettingsWindow(QMainWindow):
         brand_row = QHBoxLayout()
         brand_row.setContentsMargins(6, 0, 2, 14)
         brand_mark = QLabel()
-        brand_mark.setPixmap(scene_icon("lyrics", "#007AFF").pixmap(QSize(36, 36)))
+        brand_mark.setPixmap(scene_icon("lyrics", "#C8FF2E").pixmap(QSize(36, 36)))
         brand_mark.setFixedSize(38, 38)
         brand_row.addWidget(brand_mark)
         brand_box = QVBoxLayout()
@@ -1024,8 +1029,8 @@ class SettingsWindow(QMainWindow):
         self.nav = QListWidget()
         self.nav.setObjectName("sceneNav")
         self.nav.setIconSize(QSize(24, 24))
-        for text, kind, color in (("歌词同步", "lyrics", "#F45C81"),
-                                  ("音效调优", "sound", "#007AFF")):
+        for text, kind, color in (("歌词同步", "lyrics", "#C8FF2E"),
+                                  ("音效调优", "sound", "#FF5A1F")):
             self.nav.addItem(QListWidgetItem(scene_icon(kind, color), text))
         self.nav.setCurrentRow(0)
         nav_layout.addWidget(self.nav, 1)

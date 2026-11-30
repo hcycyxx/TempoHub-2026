@@ -579,6 +579,19 @@ def api_get(path: str, timeout: float = 3.0):
         return json.loads(response.read().decode("utf-8"))
 
 
+def _tempo_hub_environment():
+    # A proxy client can leave HTTP(S)_PROXY pointing at a closed local port.
+    # Python urllib then sends the NetEase lyric API into that dead socket.
+    # Let the child use the current Windows proxy configuration instead.
+    environment = os.environ.copy()
+    for name in (
+        "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY",
+        "http_proxy", "https_proxy", "all_proxy",
+    ):
+        environment.pop(name, None)
+    return environment
+
+
 def ensure_tempo_hub_running():
     executable = APP_DIR / "EDIFIER TempoHub.exe"
     if not executable.is_file():
@@ -592,6 +605,7 @@ def ensure_tempo_hub_running():
             [str(executable)],
             cwd=str(APP_DIR),
             close_fds=True,
+            env=_tempo_hub_environment(),
         )
     except Exception:
         return False

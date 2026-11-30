@@ -31,23 +31,36 @@ class StartupTests(unittest.TestCase):
         self.launch = Mock()
         self.api_get = Mock(return_value={"running": False})
         self.clock = SimpleNamespace(monotonic=Mock(return_value=0.0), sleep=Mock())
-        tree = ast.parse((ROOT / "ui/lyrics_settings.py").read_text(encoding="utf-8"))
-        function = next(node for node in tree.body
-                        if isinstance(node, ast.FunctionDef)
-                        and node.name == "ensure_tempo_hub_running")
+        tree = ast.parse(
+            (ROOT / "ui/lyrics_settings_v2.py").read_text(encoding="utf-8")
+        )
+        functions = {
+            node.name: node
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef)
+            and node.name in {"_tempo_hub_environment", "ensure_tempo_hub_running"}
+        }
         namespace = {"APP_DIR": self.app_dir, "api_get": self.api_get,
-                     "subprocess": SimpleNamespace(Popen=self.launch), "time": self.clock}
-        exec(compile(ast.Module(body=[function], type_ignores=[]),
-                     "lyrics_settings.py", "exec"), namespace)
-        self.start = namespace[function.name]
+                     "subprocess": SimpleNamespace(Popen=self.launch),
+                     "time": self.clock, "os": os}
+        exec(compile(ast.Module(body=list(functions.values()), type_ignores=[]),
+                     "lyrics_settings_v2.py", "exec"), namespace)
+        self.start = namespace["ensure_tempo_hub_running"]
 
     def test_background_api_does_not_skip_normal_hub_launch(self):
         # Reproduce a --startup instance whose API is already reachable.
         self.api_get.side_effect = lambda *a, **kw: (
             self.assertTrue(self.launch.called) or {"running": False})
         self.assertTrue(self.start())
+        environment = os.environ.copy()
+        for name in (
+            "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY",
+            "http_proxy", "https_proxy", "all_proxy",
+        ):
+            environment.pop(name, None)
         self.launch.assert_called_once_with(
-            [str(self.executable)], cwd=str(self.app_dir), close_fds=True)
+            [str(self.executable)], cwd=str(self.app_dir), close_fds=True,
+            env=environment)
 
     def test_cold_start_waits_for_api(self):
         self.api_get.side_effect = [OSError("not listening"), {"running": True}]

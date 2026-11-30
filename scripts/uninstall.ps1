@@ -1,6 +1,12 @@
 $ErrorActionPreference = "Stop"
 $appDir = (Resolve-Path -LiteralPath (Split-Path -Parent $MyInvocation.MyCommand.Path)).Path
 $resolved = [System.IO.Path]::GetFullPath($appDir)
+$folderName = Split-Path -Leaf $resolved
+$versionLabel = if ($folderName -match "(v\d+\.\d+\.\d+)$") {
+    $Matches[1]
+} else {
+    ""
+}
 $marker = Join-Path $resolved ".tempo-nexe-install"
 
 if (-not (Test-Path -LiteralPath $marker)) {
@@ -12,13 +18,32 @@ Get-Process -Name "EDIFIER TempoHub" -ErrorAction SilentlyContinue |
     Stop-Process -Force
 
 $desktop = [Environment]::GetFolderPath("Desktop")
-foreach ($name in @(
+$shortcutNames = @(
     "EDIFIER TempoHub - 网易云歌词.lnk",
     "EDIFIER TempoHub - 歌词显示设置.lnk"
-)) {
+)
+if ($versionLabel) {
+    $shortcutNames += "EDIFIER TempoHub - 网易云歌词 $versionLabel.lnk"
+    $shortcutNames += "EDIFIER TempoHub - 歌词显示设置 $versionLabel.lnk"
+}
+foreach ($name in $shortcutNames) {
     $shortcut = Join-Path $desktop $name
     if (Test-Path -LiteralPath $shortcut) {
-        Remove-Item -LiteralPath $shortcut -Force
+        $shell = New-Object -ComObject WScript.Shell
+        $link = $shell.CreateShortcut($shortcut)
+        $belongsToApp = (
+            ($link.TargetPath -and $link.TargetPath.StartsWith(
+                $resolved,
+                [StringComparison]::OrdinalIgnoreCase
+            )) -or
+            ($link.WorkingDirectory -and $link.WorkingDirectory.StartsWith(
+                $resolved,
+                [StringComparison]::OrdinalIgnoreCase
+            ))
+        )
+        if ($belongsToApp) {
+            Remove-Item -LiteralPath $shortcut -Force
+        }
     }
 }
 

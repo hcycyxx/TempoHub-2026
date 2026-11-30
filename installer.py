@@ -15,6 +15,8 @@ from pathlib import Path
 
 APP_NAME = "EDIFIER TempoHub"
 PROJECT_DIR = Path(__file__).resolve().parent
+INSTALL_VERSION = "1.1.0"
+DEFAULT_INSTALL_NAME = f"TempoHubNetEase-v{INSTALL_VERSION}"
 
 
 def resource_path(relative: str) -> Path:
@@ -120,35 +122,14 @@ def copy_qt_runtime(source_internal: Path, target_app: Path) -> None:
     )
 
 
-def create_internal_junction(target_app: Path, source_internal: Path) -> None:
-    link = target_app / "_internal"
-    if link.exists():
-        if link.resolve() == source_internal.resolve():
-            return
-        raise RuntimeError(
-            f"{link} 已存在且不是指向官方 TempoHub 的目录。"
-            "请手动检查后删除该临时目录。"
-        )
-    result = subprocess.run(
-        [
-            "powershell.exe",
-            "-NoProfile",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-Command",
-            (
-                "New-Item -ItemType Junction -Path "
-                f"'{{0}}' -Target '{{1}}' | Out-Null"
-            ).format(str(link), str(source_internal)),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode != 0 or not link.exists():
-        raise RuntimeError(
-            "创建 _internal 目录连接失败：" + (result.stderr or result.stdout)
-        )
+def copy_internal_runtime(source_internal: Path, target_app: Path) -> Path:
+    """Copy the official runtime so the patch survives an official uninstall."""
+    target_internal = target_app / "_internal"
+    if target_internal.exists():
+        raise FileExistsError(f"目标运行库目录已存在：{target_internal}")
+    print("正在复制官方运行库到独立补丁目录…")
+    shutil.copytree(source_internal, target_internal)
+    return target_internal
 
 
 def patch_executable(original_exe: Path, target_exe: Path, replacement_pyc: Path) -> None:
@@ -159,7 +140,16 @@ def patch_executable(original_exe: Path, target_exe: Path, replacement_pyc: Path
     pyz_bytes = patch_temphub.extract_embedded_pyz(original_exe)
     original_pyz, toc = patch_temphub.read_pyz_bytes(pyz_bytes)
     replacement = zlib.compress(replacement_pyc.read_bytes()[16:], 6)
-    extra_modules = {}
+    extra_modules = {
+        patch_temphub.WAKEUP_MODULE: patch_temphub.isolate_wakeup_module(
+            original_pyz,
+            toc,
+        ),
+        patch_temphub.HOME_MODEL_MODULE: patch_temphub.disable_automatic_update(
+            original_pyz,
+            toc,
+        ),
+    }
     for module_path in replacement_pyc.parent.glob("*.cpython-39.pyc"):
         if module_path == replacement_pyc:
             continue
@@ -220,45 +210,69 @@ def main() -> int:
             "请使用 README 中列出的官方版本。"
         )
 
-    output = (
+    destination = (
         args.output_dir
         or Path(os.environ.get("LOCALAPPDATA", tempfile.gettempdir()))
-        / "TempoHubNetEase"
+        / DEFAULT_INSTALL_NAME
+    ).resolve()
+    if destination.exists():
+        raise FileExistsError(
+            f"安装位置已存在，旧版本不会被覆盖：{destination}\n"
+            "请使用 --output-dir 指定新的版本目录。"
+        )
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    output = Path(
+        tempfile.mkdtemp(
+            prefix=f".{destination.name}-installing-",
+            dir=destination.parent,
+        )
     )
-    output.mkdir(parents=True, exist_ok=True)
     print(f"官方程序：{original_exe}")
-    print(f"安装位置：{output}")
+    print(f"安装位置：{destination}")
 
-    stop_tempo_hub()
-    target_exe = output / "EDIFIER TempoHub.exe"
-    patch_executable(
-        original_exe,
-        target_exe,
-        resource_path("payload") / "pixel_lyrics_util.cpython-39.pyc",
-    )
-    create_internal_junction(output, source_internal)
+    try:
+        stop_tempo_hub()
+        # Snapshot the official runtime before touching the patch executable.
+        # The resulting copy has no junction back to Program Files.
+        standalone_internal = copy_internal_runtime(source_internal, output)
+        target_exe = output / "EDIFIER TempoHub.exe"
+        patch_executable(
+            original_exe,
+            target_exe,
+            resource_path("payload") / "pixel_lyrics_util.cpython-39.pyc",
+        )
 
-    ensure_runtime(output / "runtime")
-    copy_qt_runtime(source_internal, output)
-    shutil.copy2(resource_path("ui") / "lyrics_settings.py", output / "lyrics_settings.py")
-    shutil.copy2(
-        resource_path("scripts") / "launch_netease_lyrics.ps1",
-        output / "launch_netease_lyrics.ps1",
-    )
-    shutil.copy2(
-        resource_path("scripts") / "uninstall.ps1",
-        output / "uninstall.ps1",
-    )
-    (output / ".tempo-nexe-install").write_text(
-        str(original_exe),
-        encoding="utf-8",
-    )
+        ensure_runtime(output / "runtime")
+        copy_qt_runtime(standalone_internal, output)
+        settings_source = resource_path("ui") / "lyrics_settings_v2.py"
+        if not settings_source.is_file():
+            settings_source = resource_path("ui") / "lyrics_settings.py"
+        shutil.copy2(settings_source, output / "lyrics_settings.py")
+        shutil.copy2(
+            resource_path("scripts") / "launch_netease_lyrics.ps1",
+            output / "launch_netease_lyrics.ps1",
+        )
+        shutil.copy2(
+            resource_path("scripts") / "uninstall.ps1",
+            output / "uninstall.ps1",
+        )
+        (output / ".tempo-nexe-install").write_text(
+            str(original_exe),
+            encoding="utf-8",
+        )
+
+        if destination.exists():
+            raise FileExistsError(f"安装位置在安装期间被占用：{destination}")
+        output.replace(destination)
+    except Exception:
+        shutil.rmtree(output, ignore_errors=True)
+        raise
 
     if not args.no_shortcuts:
-        install_shortcuts(output)
+        install_shortcuts(destination)
 
     print("安装完成。")
-    print("请通过桌面快捷方式“EDIFIER TempoHub - 网易云歌词”启动。")
+    print(f"请通过桌面快捷方式“EDIFIER TempoHub - 网易云歌词 v{INSTALL_VERSION}”启动。")
     return 0
 
 

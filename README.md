@@ -12,7 +12,7 @@
 
 当前控制台只保留**歌词同步**和**音效调优**两个页面：前者负责网易云歌曲匹配、歌词偏移与设备歌词显示，后者切换硬件 Music / Game / Movie 预设。消息通知、游戏性能、自定义频谱预览和原生频谱律动已移除，相关导航、设置和设备指令也已删除。
 
-这是 Windows 桌面补丁，适用于已安装官方 EDIFIER TempoHub、且官方程序内为 Python 3.9 的版本。安装器在本机读取官方 EXE 并生成一份独立副本，官方安装目录不受影响；TempoHub 原有的 QQ 音乐歌词逻辑继续保留。
+这是 Windows 桌面补丁，适用于已安装官方 EDIFIER TempoHub、且官方程序内为 Python 3.9 的版本。安装器在本机读取官方 EXE，并把 EXE 与 `_internal` 运行库完整复制到独立版本目录；安装完成后不再依赖官方安装目录，TempoHub 原有的 QQ 音乐歌词逻辑继续保留。
 
 ## 版本与下载
 
@@ -20,13 +20,15 @@
 
 安装更新前退出补丁相关窗口，保留旧补丁目录；新版使用新的独立安装副本。
 
+v1.1.0 起安装器可处理带 Authenticode 签名尾部的官方 TempoHub 1.3.4，并把完整运行库复制为独立安装副本，卸载官方客户端后补丁仍可运行。补丁使用独立单实例键，避免官方程序先启动时导致补丁无法运行；同时关闭启动后的自动更新检查。补丁生成后会移除因归档修改而失效的旧签名尾部；请只从本仓库构建或下载补丁，并核对发布页 SHA-256。
+
 ## 快速开始
 
 ```powershell
 python installer.py
 ```
 
-从源码运行安装器需要本机 Python 3.10+ 和已安装的官方 EDIFIER TempoHub；装好后控制台用的是官方自带的 Python 3.9，不用另装。安装后打开桌面快捷方式 **EDIFIER TempoHub - 歌词显示设置**；它只打开控制台，TempoHub 和网易云由控制台左侧的按钮分别拉起。其他安装方式见[安装](#安装)。
+从源码运行安装器需要本机 Python 3.10+ 和已安装的官方 EDIFIER TempoHub；装好后控制台使用复制进补丁目录的 Python 3.9 运行库，不用另装。安装后打开桌面快捷方式 **EDIFIER TempoHub - 歌词显示设置 v1.1.0**；它只打开控制台，TempoHub 和网易云由控制台左侧的按钮分别拉起。其他安装方式见[安装](#安装)。
 
 ## 效果预览
 
@@ -64,11 +66,11 @@ python installer.py
 python installer.py
 ```
 
-安装前会结束正在运行的 TempoHub 进程，随后在 `%LOCALAPPDATA%\TempoHubNetEase` 生成补丁副本，并创建两个桌面快捷方式。可用 `--app-dir` 指定官方安装目录、`--output-dir` 指定输出位置、`--no-shortcuts` 跳过快捷方式。
+安装前会结束正在运行的 TempoHub 进程，随后把官方 `_internal` 完整复制到 `%LOCALAPPDATA%\TempoHubNetEase-v1.1.0` 并创建带版本号的两个桌面快捷方式。已存在的版本目录不会被覆盖；可用 `--app-dir` 指定官方安装目录、`--output-dir` 指定新的输出位置、`--no-shortcuts` 跳过快捷方式。
 
 ### 已构建安装包
 
-`TempoHub-NetEase-Installer.exe` 由[构建脚本](#构建与验证)生成，自带 Python 3.9 运行库，无需另装 Python，但仍需先安装官方 EDIFIER TempoHub。已发布的 v1.0.8 安装包见 [Release 页面](https://github.com/blankhcy-dot/TempoHub-2026/releases/latest)；该 Release 托管在项目的另一仓库，本仓库当前只包含源码与构建流程。
+`TempoHub-NetEase-Installer-v1.1.0.exe` 由[构建脚本](#构建与验证)生成，自带 Python 3.9 运行库，无需另装 Python，但仍需先安装官方 EDIFIER TempoHub。构建产物写入独立版本目录，不覆盖旧安装包。已发布的 v1.0.8 安装包见 [Release 页面](https://github.com/blankhcy-dot/TempoHub-2026/releases/latest)；该 Release 托管在项目的另一仓库，本仓库当前只包含源码与构建流程。
 
 ### 卸载
 
@@ -76,11 +78,11 @@ python installer.py
 
 ## 使用
 
-默认安装到 `%LOCALAPPDATA%\TempoHubNetEase`，相关位置如下：
+默认安装到 `%LOCALAPPDATA%\TempoHubNetEase-v1.1.0`，相关位置如下：
 
 | 项目 | 位置 / 默认值 |
 | --- | --- |
-| 桌面快捷方式 | **EDIFIER TempoHub - 歌词显示设置**、**EDIFIER TempoHub - 网易云歌词** |
+| 桌面快捷方式 | **EDIFIER TempoHub - 歌词显示设置 v1.1.0**、**EDIFIER TempoHub - 网易云歌词 v1.1.0** |
 | 设置文件 | `%APPDATA%\TempoHubLyrics\settings.json` |
 | 运行日志 | `%TEMP%\tempo_hub_netease_lyrics.log` |
 | 歌词偏移 | `0.00 s`，范围 -5 s ~ +5 s |
@@ -114,7 +116,7 @@ python installer.py
 
 仅支持 Windows，且依赖官方 EDIFIER TempoHub 的 Python 3.9 运行库：安装器会检查 `_internal\python39.dll`，缺失时直接报错。其他官方版本、macOS 与 Linux 均未验证。
 
-安装器读取本机已安装的官方 EXE，用目录连接（junction）复用官方 `_internal` 资源，并复制官方自带的 PyQt6；仓库不分发官方程序或官方资源。歌词通过网易云公开接口查询；构建或安装时可能下载 Python 3.9 嵌入式运行库。设置与日志只写在上面列出的本机路径，控制台不改动官方安装目录。
+安装器读取本机已安装的官方 EXE，把 `_internal` 运行库复制到独立版本目录，并再复制一份官方自带的 PyQt6 给控制台；安装后不再引用官方安装目录。仓库不分发官方程序或官方资源。歌词通过网易云公开接口查询；构建或安装时可能下载 Python 3.9 嵌入式运行库。设置与日志只写在上面列出的本机路径，控制台不改动官方安装目录。
 
 补丁依赖用户已有的官方授权安装。若自行打包分发，请复核所含组件的许可，尤其是 PyQt6，见 [第三方声明](THIRD_PARTY_NOTICES.md)。
 

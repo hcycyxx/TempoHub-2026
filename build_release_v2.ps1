@@ -29,7 +29,7 @@ foreach ($name in @("pixel_lyrics_util", "tempo_device_display")) {
     Copy-Item -LiteralPath (Join-Path $root "payload\${name}_v2.cpython-39.pyc") -Destination (Join-Path $payload "${name}.cpython-39.pyc") -Force
 }
 Copy-Item -LiteralPath (Join-Path $root "payload\qt_init.py") -Destination (Join-Path $payload "qt_init.py") -Force
-Copy-Item -LiteralPath (Join-Path $root "ui\lyrics_settings_v2.py") -Destination (Join-Path $ui "lyrics_settings.py") -Force
+Copy-Item -LiteralPath (Join-Path $root "ui\lyrics_settings_v2.py") -Destination (Join-Path $ui "lyrics_settings_v2.py") -Force
 
 & $Python -m PyInstaller --noconfirm --clean --onefile --console `
     --distpath (Join-Path $root "dist\v2") `

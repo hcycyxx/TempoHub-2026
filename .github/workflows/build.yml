@@ -25,5 +25,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TempoHub-NetEase-Installer
-          path: dist/TempoHub-NetEase-Installer.exe
+          name: TempoHub-NetEase-Installer-v1.1.0
+          path: dist/v1.1.0/TempoHub-NetEase-Installer-v1.1.0.exe

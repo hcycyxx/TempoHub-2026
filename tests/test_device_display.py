@@ -55,10 +55,10 @@ class DisplayTests(unittest.TestCase):
         request = self.start_lyrics()
         self.assertEqual(
             self.transport.sent[-1],
-            ("screen", [1, 240, 180, 200, 0, 0, 1, 0, 1]),
+            ("screen", [0, 3, 0, 1, 1]),
         )
 
-        self.ack(0xEF, [1, 240, 180, 200, 0, 0, 1, 0, 1])
+        self.ack(0xEF, [1])
         self.assertEqual(self.transport.sent[-1], ("query", None))
         self.ack(0xEE, [0, 240, 180, 200, 0, 1, 0, 2, 255, 1, 0, 1])
 
@@ -75,6 +75,17 @@ class DisplayTests(unittest.TestCase):
         self.assertTrue(request.done.is_set())
         self.assertIsNone(request.result)
         self.assertIn("未确认", request.error)
+
+    def test_hz_write_is_followed_by_query_without_set_ack(self):
+        request = self.start_lyrics()
+        self.time += 0.5
+        self.display.tick(self.settings)
+        self.assertEqual(self.transport.sent[-1], ("query", None))
+        self.ack(0xEE, [0, 240, 180, 200, 0, 1, 0, 2, 255, 1, 0, 1])
+        data = "中文歌词".encode("utf-8")
+        self.assertEqual(self.transport.sent[-1], ("text", [14, len(data), *data]))
+        self.ack(0xE8, [1])
+        self.assertTrue(request.result["verified"])
 
     def test_disconnect_finishes_waiter(self):
         request = self.start_lyrics()

@@ -16,11 +16,11 @@
 
 ## 版本与下载
 
-[v1.0.9 Release](https://github.com/hcycyxx/TempoHub-2026/releases/tag/v1.0.9) 提供包含歌词断连回退修复的安装器、源码文档包和校验值。另一仓库提供 [v1.0.8 历史安装包](https://github.com/blankhcy-dot/TempoHub-2026/releases/tag/v1.0.8)，但它的说明包含自动拉起 Hub 的行为，与本仓库当前源码的手动启动方式不同。
+[v1.1.1 Release](https://github.com/hcycyxx/TempoHub-2026/releases/tag/v1.1.1) 提供修复 Halo PixelBar 歌词页协议的安装器、源码文档包和校验值。另一仓库提供 [v1.0.8 历史安装包](https://github.com/blankhcy-dot/TempoHub-2026/releases/tag/v1.0.8)，但它的说明包含自动拉起 Hub 的行为，与本仓库当前源码的手动启动方式不同。
 
 安装更新前退出补丁相关窗口，保留旧补丁目录；新版使用新的独立安装副本。
 
-v1.1.0 起安装器可处理带 Authenticode 签名尾部的官方 TempoHub 1.3.4，并把完整运行库复制为独立安装副本，卸载官方客户端后补丁仍可运行。补丁使用独立单实例键，避免官方程序先启动时导致补丁无法运行；同时关闭启动后的自动更新检查。补丁生成后会移除因归档修改而失效的旧签名尾部；请只从本仓库构建或下载补丁，并核对发布页 SHA-256。
+v1.1.1 修复 Halo PixelBar 当前固件的歌词页切换协议：改用官方 Hz 客户端的 5 字节歌词场景指令，解决歌词文本已被设备确认接收、但屏幕仍停留在旧页面的问题。v1.1.0 起安装器可处理带 Authenticode 签名尾部的官方 TempoHub 1.3.4，并把完整运行库复制为独立安装副本，卸载官方客户端后补丁仍可运行。补丁使用独立单实例键，避免官方程序先启动时导致补丁无法运行；同时关闭启动后的自动更新检查。
 
 ## 快速开始
 
@@ -28,7 +28,7 @@ v1.1.0 起安装器可处理带 Authenticode 签名尾部的官方 TempoHub 1.3.
 python installer.py
 ```
 
-从源码运行安装器需要本机 Python 3.10+ 和已安装的官方 EDIFIER TempoHub；装好后控制台使用复制进补丁目录的 Python 3.9 运行库，不用另装。安装后打开桌面快捷方式 **EDIFIER TempoHub - 歌词显示设置 v1.1.0**；它只打开控制台，TempoHub 和网易云由控制台左侧的按钮分别拉起。其他安装方式见[安装](#安装)。
+从源码运行安装器需要本机 Python 3.10+ 和已安装的官方 EDIFIER TempoHub；装好后控制台使用复制进补丁目录的 Python 3.9 运行库，不用另装。安装后打开桌面快捷方式 **EDIFIER TempoHub - 歌词显示设置 v1.1.1**；它只打开控制台，TempoHub 和网易云由控制台左侧的按钮分别拉起。其他安装方式见[安装](#安装)。
 
 ## 效果预览
 
@@ -66,11 +66,11 @@ python installer.py
 python installer.py
 ```
 
-安装前会结束正在运行的 TempoHub 进程，随后把官方 `_internal` 完整复制到 `%LOCALAPPDATA%\TempoHubNetEase-v1.1.0` 并创建带版本号的两个桌面快捷方式。已存在的版本目录不会被覆盖；可用 `--app-dir` 指定官方安装目录、`--output-dir` 指定新的输出位置、`--no-shortcuts` 跳过快捷方式。
+安装前会结束正在运行的 TempoHub 进程，随后把官方 `_internal` 完整复制到 `%LOCALAPPDATA%\TempoHubNetEase-v1.1.1` 并创建带版本号的两个桌面快捷方式。已存在的版本目录不会被覆盖；可用 `--app-dir` 指定官方安装目录、`--output-dir` 指定新的输出位置、`--no-shortcuts` 跳过快捷方式。
 
 ### 已构建安装包
 
-`TempoHub-NetEase-Installer-v1.1.0.exe` 由[构建脚本](#构建与验证)生成，自带 Python 3.9 运行库，无需另装 Python，但仍需先安装官方 EDIFIER TempoHub。构建产物写入独立版本目录，不覆盖旧安装包。已发布的 v1.0.8 安装包见 [Release 页面](https://github.com/blankhcy-dot/TempoHub-2026/releases/latest)；该 Release 托管在项目的另一仓库，本仓库当前只包含源码与构建流程。
+`TempoHub-NetEase-Installer-v1.1.1.exe` 由[构建脚本](#构建与验证)生成，自带 Python 3.9 运行库，无需另装 Python，但仍需先安装官方 EDIFIER TempoHub。构建产物写入独立版本目录，不覆盖旧安装包。v1.1.1 安装器及源码文档包见 [当前 Release](https://github.com/hcycyxx/TempoHub-2026/releases/latest)。
 
 ### 卸载
 
@@ -78,11 +78,11 @@ python installer.py
 
 ## 使用
 
-默认安装到 `%LOCALAPPDATA%\TempoHubNetEase-v1.1.0`，相关位置如下：
+默认安装到 `%LOCALAPPDATA%\TempoHubNetEase-v1.1.1`，相关位置如下：
 
 | 项目 | 位置 / 默认值 |
 | --- | --- |
-| 桌面快捷方式 | **EDIFIER TempoHub - 歌词显示设置 v1.1.0**、**EDIFIER TempoHub - 网易云歌词 v1.1.0** |
+| 桌面快捷方式 | **EDIFIER TempoHub - 歌词显示设置 v1.1.1**、**EDIFIER TempoHub - 网易云歌词 v1.1.1** |
 | 设置文件 | `%APPDATA%\TempoHubLyrics\settings.json` |
 | 运行日志 | `%TEMP%\tempo_hub_netease_lyrics.log` |
 | 歌词偏移 | `0.00 s`，范围 -5 s ~ +5 s |

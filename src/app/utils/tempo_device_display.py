@@ -167,6 +167,15 @@ class DeviceDisplay:
             if self._active:
                 if now >= self._deadline or now >= self._phase_deadline:
                     self._fail("音响未确认显示，请检查连接后重新应用")
+                    return
+                # The Hz multi-packet write is confirmed by the HID write
+                # result, not a CM_EF report on every firmware build. Query
+                # the active screen shortly afterwards instead of timing out.
+                if (
+                    self._phase == "await_settings"
+                    and now - self._sent_at >= 0.4
+                ):
+                    self._send("query", phase="verify_home", timeout=3.0)
                 return
 
             if not settings.get("enabled", True):
@@ -211,7 +220,6 @@ class DeviceDisplay:
 
     def _prepare(self):
         native = self._native
-        rgb = native["rgb"]
         group = native["group"]
         mode = int(self._active.settings.get("lyrics_display_mode", 1) or 1)
         self._expected_setting_acks = 1
@@ -219,7 +227,7 @@ class DeviceDisplay:
         self._sent_at = self.clock()
         self._phase_deadline = self._sent_at + 3.5
         self._phase = "await_settings"
-        self._transport.send("screen", [1, *rgb, group, 0, 1, 0, mode])
+        self._transport.send("screen", [group, 3, 0, 1, mode])
 
     def _receive(self, index, payload):
         try:

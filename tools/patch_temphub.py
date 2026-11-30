@@ -11,6 +11,7 @@ import argparse
 import dis
 import marshal
 import struct
+import tempfile
 import types
 import zlib
 from pathlib import Path
@@ -53,7 +54,7 @@ def write_pyz(
     path: Path,
     original: bytes,
     toc,
-    replacement: bytes,
+    replacement: bytes | None,
     extra_modules: dict[str, bytes] | None = None,
 ):
     entries = []
@@ -64,7 +65,7 @@ def write_pyz(
 
     for name, (typecode, offset, length) in toc:
         raw = original[offset : offset + length]
-        if name == WRAPPER_MODULE:
+        if replacement is not None and name == WRAPPER_MODULE:
             seen_target = True
             original_payload = raw
             entries.append((ORIGINAL_MODULE, (typecode, data_offset, len(original_payload))))
@@ -88,7 +89,7 @@ def write_pyz(
         payloads.append(payload)
         data_offset += len(payload)
 
-    if not seen_target:
+    if replacement is not None and not seen_target:
         raise ValueError(f"PYZ module not found: {WRAPPER_MODULE}")
 
     toc_data = marshal.dumps(entries)
@@ -209,7 +210,12 @@ def _clear_authenticode_directory(image: bytearray) -> None:
     struct.pack_into("<II", image, security_directory, 0, 0)
 
 
-def patch_archive(original_exe: Path, patched_pyz: Path, output_exe: Path):
+def patch_archive(
+    original_exe: Path,
+    patched_pyz: Path,
+    output_exe: Path,
+    isolate_script=True,
+):
     reader = CArchiveReader(str(original_exe))
     start = reader._start_offset
     end = reader._end_offset
@@ -239,7 +245,7 @@ def patch_archive(original_exe: Path, patched_pyz: Path, output_exe: Path):
             raw_entries.append(
                 (name, payload, 0, len(payload), "z")
             )
-        elif name == MAIN_APP_ENTRY and typecode == "s":
+        elif isolate_script and name == MAIN_APP_ENTRY and typecode == "s":
             payload = isolate_main_shared_memory(reader.extract(name))
             raw_entries.append(
                 (name, zlib.compress(payload, 9), 1, len(payload), typecode)
@@ -293,6 +299,40 @@ def patch_archive(original_exe: Path, patched_pyz: Path, output_exe: Path):
     if "PYZ.pyz" not in verify.toc:
         raise ValueError("patched executable has no PYZ entry")
     return output_exe.stat().st_size
+
+
+def replace_existing_modules(
+    original_exe: Path,
+    output_exe: Path,
+    modules: dict[str, Path],
+) -> int:
+    """Replace PYZ modules in an already patched executable."""
+    pyz_bytes = extract_embedded_pyz(original_exe)
+    original_pyz, toc = read_pyz_bytes(pyz_bytes)
+    entries = dict(toc)
+    replacements = {}
+    for module_name, module_path in modules.items():
+        if module_name not in entries:
+            raise ValueError(f"PYZ module not found: {module_name}")
+        replacements[module_name] = zlib.compress(
+            module_path.read_bytes()[16:],
+            6,
+        )
+    with tempfile.TemporaryDirectory(prefix="tempo-module-patch-") as temp_dir:
+        temporary_pyz = Path(temp_dir) / "PYZ-patched.pyz"
+        write_pyz(
+            temporary_pyz,
+            original_pyz,
+            toc,
+            None,
+            replacements,
+        )
+        return patch_archive(
+            original_exe,
+            temporary_pyz,
+            output_exe,
+            isolate_script=False,
+        )
 
 
 def main():

@@ -14,7 +14,7 @@ import installer
 
 class InstallerTests(unittest.TestCase):
     def test_default_install_directory_is_versioned(self):
-        self.assertEqual(installer.DEFAULT_INSTALL_NAME, "TempoHubNetEase-v1.1.0")
+        self.assertEqual(installer.DEFAULT_INSTALL_NAME, "TempoHubNetEase-v1.1.1")
 
     def test_runtime_is_copied_instead_of_linked(self):
         with tempfile.TemporaryDirectory() as temporary:

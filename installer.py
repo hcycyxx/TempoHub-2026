@@ -15,7 +15,7 @@ from pathlib import Path
 
 APP_NAME = "EDIFIER TempoHub"
 PROJECT_DIR = Path(__file__).resolve().parent
-INSTALL_VERSION = "1.1.0"
+INSTALL_VERSION = "1.1.1"
 DEFAULT_INSTALL_NAME = f"TempoHubNetEase-v{INSTALL_VERSION}"
 
 

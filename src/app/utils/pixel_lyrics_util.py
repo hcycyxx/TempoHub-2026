@@ -813,7 +813,12 @@ class _DeviceTransport:
         if command == "query":
             return self.driver.pixel_screen_query()
         if command == "screen":
-            return self.driver.pixel_screen_set(payload, is_retry=False)
+            # Halo PixelBar uses the Hz five-byte scene command. The generic
+            # nine-byte command is acknowledged but does not enter lyric view.
+            send = getattr(self.driver, "hz_pixel_screen_set", None)
+            if send is None:
+                return self.driver.pixel_screen_set(payload, is_retry=False)
+            return send(payload, is_retry=False)
         if command == "text":
             return self.driver.device_text_set(payload)
         raise ValueError("未知设备操作")
